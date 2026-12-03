@@ -42,7 +42,7 @@ To use your own docs, copy the empty configuration to `config/sources.local.json
 }
 ```
 
-The local source list and `knowledge/local/` are ignored by Git. Wrangler bundles the listed files during builds, so changes take effect after a redeploy. Use documents and citation links appropriate for everyone in the Slack channel. The Worker passes the thread and configured excerpts to the model and sets an 18,000-byte input budget for the JSON containing both. Keep the collection small enough to leave room for threads.
+The local source list and `knowledge/local/` are ignored by Git. Wrangler bundles the listed files during builds, so changes take effect after a redeploy. Use documents and citation links appropriate for everyone in the Slack channel. The Worker limits the combined thread and source JSON to 18,000 bytes for Llama 3.3 70B and 96,000 bytes for Claude Opus 5.5. Keep the source collection small enough to leave room for the full thread.
 
 ## Configure Intercom articles
 
@@ -66,6 +66,6 @@ The example uses Cloudflare-hosted Llama 3.3 70B through the `AI` binding. For C
 
 The Worker verifies Slack's request signature and accepts mentions for the configured workspace, app and private channel. The queue carries event IDs and message timestamps. A Durable Object deduplicates deliveries and fetches the thread through the triggering mention, including earlier untagged replies. The model returns an answer and document IDs. The Worker validates those IDs against the configured corpus and renders the citation links. If it can't read the full thread or generate a sourced reply, it asks the user to retry.
 
-Use `npm test` for the Intercom source checks and `npm run check` to build and bundle the Worker with the example configuration without deploying it.
+Use `npm test` for the source and model checks and `npm run check` to build and bundle the Worker with the example configuration without deploying it.
 
 Released under the [MIT License](LICENSE).

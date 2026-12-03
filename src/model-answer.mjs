@@ -1,7 +1,8 @@
 export const model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const opus = 'anthropic/claude-opus-5.5';
 
-const maxContextBytes = 18_000;
+const llamaContextBytes = 18_000;
+const opusContextBytes = 96_000;
 const maxAnswerLength = 1_800;
 const noSource = "I couldn't find that in the docs I have. Could you tell me which product or screen you mean?";
 const instructions = `You are Sleuthy, a friendly Slack assistant for product documentation.
@@ -46,9 +47,10 @@ export async function answerWithModel(ai, documents, thread, { selectedModel = m
   const generated = false;
   if (!thread.at(-1)?.text) return { text: noSource, sources: [], generated };
   // Bound the whole request instead of silently dropping earlier Slack replies.
-  if (new TextEncoder().encode(input).length > maxContextBytes) {
+  const contextBudget = selectedModel === opus ? opusContextBytes : llamaContextBytes;
+  if (new TextEncoder().encode(input).length > contextBudget) {
     return {
-      text: 'The thread and source docs are too long for one request. Could you start a shorter thread with the key details?',
+      text: 'The full thread and source docs exceed my request limit. Try a shorter thread, or ask the app admin to reduce the source list.',
       sources: [], generated,
     };
   }
