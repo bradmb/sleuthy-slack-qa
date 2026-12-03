@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "file": "examples/weekly-reports.md",
+      "title": "Weekly reports",
+      "url": "https://example.com/sleuthy-demo/weekly-reports"
+    },
+    {
+      "file": "examples/digest-schedule.md",
+      "title": "Digest delivery time",
+      "url": "https://example.com/sleuthy-demo/digest-schedule"
+    }
+  ]
+}

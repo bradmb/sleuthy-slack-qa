@@ -1,0 +1,13 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+wrangler.jsonc
+config/sources.local.json
+knowledge/*
+!knowledge/examples/
+src/generated/
+dist/

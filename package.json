@@ -1,0 +1,17 @@
+{
+  "name": "sleuthy-slack-qa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build:sources": "node scripts/build-sources.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "wrangler deploy --dry-run --config wrangler.example.jsonc --outdir dist"
+  },
+  "devDependencies": {
+    "wrangler": "4.149.0"
+  }
+}

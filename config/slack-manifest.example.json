@@ -1,0 +1,23 @@
+{
+  "display_information": {
+    "name": "Sleuthy",
+    "description": "Find answers in your docs and get the source in the same Slack thread."
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "Sleuthy"
+    },
+    "agent_view": {
+      "agent_description": "Tag Sleuthy in your configured channel to ask about your documentation."
+    }
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": ["app_mentions:read", "assistant:write", "chat:write", "groups:history"]
+    }
+  },
+  "settings": {
+    "socket_mode_enabled": false,
+    "org_deploy_enabled": false
+  }
+}

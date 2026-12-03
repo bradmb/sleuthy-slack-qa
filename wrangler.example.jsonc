@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sleuthy-slack-qa",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": {
+    "command": "node scripts/build-sources.mjs",
+    "watch_dir": ["config", "knowledge"]
+  },
+  "vars": {
+    "SLACK_TEAM_ID": "REPLACE_WITH_SLACK_WORKSPACE_ID",
+    "SLACK_APP_ID": "REPLACE_WITH_SLACK_APP_ID",
+    "SLACK_CHANNEL_ID": "REPLACE_WITH_PRIVATE_CHANNEL_ID",
+    "SLACK_BOT_USER_ID": "REPLACE_WITH_SLACK_BOT_USER_ID",
+    "SLEUTHY_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    // For Opus, set the model to anthropic/claude-opus-5.5 and add SLEUTHY_AI_GATEWAY.
+  },
+  "ai": { "binding": "AI" },
+  "queues": {
+    "producers": [{ "queue": "sleuthy-events", "binding": "QA_EVENTS" }],
+    "consumers": [{ "queue": "sleuthy-events", "max_batch_size": 1, "max_batch_timeout": 1, "max_retries": 3 }]
+  },
+  "durable_objects": { "bindings": [{ "name": "THREADS", "class_name": "SlackThread" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SlackThread"] }]
+}
