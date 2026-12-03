@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import documents from './generated/sources.mjs';
+import { readIntercomSources } from './intercom-sources.mjs';
 import { answerWithModel, makeSlackReply, model } from './model-answer.mjs';
 import { channelMention, readSlackThread, signedSlackBody } from './slack-events.mjs';
 
@@ -84,18 +85,32 @@ export class SlackThread extends DurableObject {
     let stage = 'Slack thread read';
     try {
       const thread = await readSlackThread(this.env, job.thread, job.requestTs);
+      let intercomUnavailable = false;
+      const intercom = await readIntercomSources(this.env).catch(() => {
+        intercomUnavailable = true;
+        console.warn('Intercom article lookup unavailable.');
+        return [];
+      });
       stage = 'Workers AI response';
       const selectedModel = this.env.SLEUTHY_AI_MODEL ?? model;
-      answer = await answerWithModel(this.env.AI, documents, thread, {
+      const sources = [...documents, ...intercom];
+      answer = await answerWithModel(this.env.AI, sources, thread, {
         selectedModel,
         gatewayId: this.env.SLEUTHY_AI_GATEWAY,
       });
+      if (intercomUnavailable && !answer.sources.length) {
+        answer.text = "I couldn't check Intercom just now. Tag me again to retry.";
+      }
       if (answer.generated) {
-        console.info('Workers AI response accepted.', { model: selectedModel, messages: thread.length, sources: answer.sources.length });
+        const intercomCitations = answer.sources.filter(source => intercom.includes(source)).length;
+        console.info('Workers AI response accepted.', {
+          model: selectedModel, messages: thread.length, sources: answer.sources.length,
+          intercomArticles: intercom.length, intercomCitations,
+        });
       }
     } catch {
       console.warn(`${stage} unavailable.`);
-      answer = { text: "I couldn't read the thread or finish a sourced answer just now. Tag me again to retry.", sources: [] };
+      answer = { text: "I couldn't read the thread or its sources, or finish the answer just now. Tag me again to retry.", sources: [] };
     }
 
     let response;

@@ -9,6 +9,7 @@
     "build:sources": "node scripts/build-sources.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "test": "node --test",
     "check": "wrangler deploy --dry-run --config wrangler.example.jsonc --outdir dist"
   },
   "devDependencies": {
